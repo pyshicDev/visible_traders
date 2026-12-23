@@ -1,0 +1,138 @@
+id = "visible_traders"
+name = "Visible Traders"
+version = "0.1.0"
+description = "Preview locked villager trades (levels 2-5) inside the normal trading screen, with independent per-villager rolls."
+homepage = "https://github.com/pyshicDev/visible_traders"
+issues = "https://github.com/pyshicDev/visible_traders/issues"
+authors = ["pyshic"]
+license = "MIT"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+horizon = "c666da0ce8ba97d5542e9d321d40f9df10455e29"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"
+
+[[native.module]]
+id = "state"
+file = "crates/horizon-client/src/game/items/trading.rs"
+name = "vt_state"
+source = "src/mixins/state.rs"
+
+[[native.mixin]]
+id = "clear_cache"
+target = "horizon_client::game::trading::Game<'_>::open_merchant_state"
+kind = "HEAD"
+helper = "src/mixins/clear.rs"
+
+[[native.mixin]]
+id = "generate"
+target = "horizon_client::game::trading::Game<'_>::interact_trader"
+kind = "AFTER_CALL"
+helper = "src/mixins/generate.rs"
+selector = "self.open_merchant_state"
+require = 1
+ordinal = 0
+result = "()"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+[[native.mixin]]
+id = "merge"
+target = "horizon_client::game::trading::Game<'_>::draw_merchant"
+kind = "MODIFY_EXPRESSION_VALUE"
+helper = "src/mixins/merge.rs"
+selector = "m.session.offers.clone()"
+require = 1
+ordinal = 0
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+  { name = "offers", ty = "Vec<MerchantOffer>", value = "$value" },
+]
+
+[[native.mixin]]
+id = "draw_begin"
+target = "horizon_client::game::trading::Game<'_>::draw_merchant"
+kind = "HEAD"
+helper = "src/mixins/draw_begin.rs"
+bindings = [{ name = "game", ty = "&Game<'_>", value = "&*self" }]
+
+[[native.mixin]]
+id = "locked_row"
+target = "horizon_client::game::trading::Game<'_>::draw_merchant"
+kind = "MODIFY_VARIABLE"
+helper = "src/mixins/locked_row.rs"
+variable = { name = "sprite", ordinal = 0, at = "STORE" }
+require = 1
+ordinal = 0
+bindings = [{ name = "value", ty = "&str", value = "$value" }]
+
+[[native.mixin]]
+id = "scroll_top"
+target = "horizon_client::game::trading::Game<'_>::merchant_scroll"
+kind = "MODIFY_EXPRESSION_VALUE"
+helper = "src/mixins/scroll_top.rs"
+selector = "m.session.offers.len()"
+require = 2
+ordinal = 0
+bindings = [{ name = "real", ty = "usize", value = "$value" }]
+
+[[native.mixin]]
+id = "scroll_max"
+target = "horizon_client::game::trading::Game<'_>::merchant_scroll"
+kind = "MODIFY_EXPRESSION_VALUE"
+helper = "src/mixins/scroll_max.rs"
+selector = "m.session.offers.len()"
+require = 2
+ordinal = 1
+bindings = [{ name = "real", ty = "usize", value = "$value" }]
+
+[[native.mixin]]
+id = "scroll_drag"
+target = "horizon_client::game::trading::Game<'_>::merchant_drag"
+kind = "MODIFY_EXPRESSION_VALUE"
+helper = "src/mixins/scroll_drag.rs"
+selector = "m.session.offers.len()"
+require = 1
+ordinal = 0
+bindings = [{ name = "real", ty = "usize", value = "$value" }]
+
+[[native.mixin]]
+id = "click_guard"
+target = "horizon_client::game::trading::Game<'_>::merchant_click"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/click_guard.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "local", ty = "(f32, f32)", value = "local" },
+]
+
+[[native.mixin]]
+id = "reconcile"
+target = "horizon_client::game::trading::Game<'_>::merchant_apply"
+kind = "RETURN"
+helper = "src/mixins/reconcile.rs"
+bindings = [
+  { name = "result", ty = "(Box<merchant::Session>, Vec<usize>)", value = "$value" },
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "mob", ty = "Option<u32>", value = "mob" },
+]
+
+[[native.mixin]]
+id = "lan_preview"
+target = "horizon_client::game::lan_trading::Game<'_>::lan_send_offers"
+kind = "HEAD"
+helper = "src/mixins/lan_preview.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "conn", ty = "u32", value = "conn" },
+  { name = "gm", ty = "&mut GuestMerchant", value = "gm" },
+]
+
+[[native.mixin]]
+id = "client_clear"
+target = "horizon_client::game::remote::menus::Game<'_>::remote_open_merchant_body"
+kind = "HEAD"
+helper = "src/mixins/client_clear.rs"

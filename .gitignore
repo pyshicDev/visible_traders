@@ -1,0 +1,9 @@
+/target
+src/preview/target
+src/preview/Cargo.lock
+/.horizon
+/mod.wasm
+__pycache__/
+*.dll
+*.hmod
+*.minisig
