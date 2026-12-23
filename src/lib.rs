@@ -1,5 +1,6 @@
 //! Visible Traders: preview a villager's future trade levels, locked, inside
-//! the normal trading screen (a faithful port of the Fabric "Visible Traders").
+//! the normal trading screen (an independent Rust implementation inspired by
+//! Ramixin's Fabric "Visible Traders" with MC 1.21-style per-villager rolls).
 //!
 //! The pure, testable logic lives in [`preview`] (the `vt-preview` local crate);
 //! everything that touches game types lives in the injected support module
